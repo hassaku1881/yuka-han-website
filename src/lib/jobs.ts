@@ -79,9 +79,6 @@ export type JobOverride = {
   reviewedHash?: string;
 };
 
-const REGISTERED_TERMS_URL =
-  "https://docs.google.com/document/d/e/2PACX-1vTHf_x1y3_D9ykI41nu6FTbhPzBOBBC5mycZqZThoktBx9GY0mWDX_4nELu-sE1H3RTbdVQusX4MGdX/pub";
-
 function registeredEn(a: { areaEn: string; areaDetailEn: string; patrolEn?: string; patrolCardEn?: string }): JobContent {
   return {
     title: `On-call Property Support Staff (${a.areaEn})`,
@@ -119,10 +116,10 @@ function registeredEn(a: { areaEn: string; areaDetailEn: string; patrolEn?: stri
       },
       {
         heading: "Registering",
-        text: "If you pass the selection, you register your contact details, ID and bank account on our registration form and agree to our registered staff terms (the conditions of the work).\nInternational students can take jobs within the limits of their permission to work (28 hours a week in total, including other part-time jobs).",
+        text: "If you pass the selection, you register your contact details, ID and bank account on our registration form.\nInternational students can take jobs within the limits of their permission to work (28 hours a week in total, including other part-time jobs).",
       },
     ],
-    note: "You will be taken to our application form on Airwork (in Japanese). If you pass the selection, we will send you our registration form (ID, bank account, agreement to the registered staff terms, etc.).",
+    note: "You will be taken to our application form on Airwork (in Japanese). If you pass the selection, we will send you our registration form (ID, bank account, etc.).",
   };
 }
 
@@ -191,9 +188,8 @@ export const JOB_OVERRIDES: Record<string, JobOverride> = {
     occupation: "facility",
     category: "registered",
     area: "葛飾区・京成線エリア",
-    termsUrl: REGISTERED_TERMS_URL,
     legacySlug: "oncall-keisei",
-    reviewedHash: "d6e5bcbd7d78",
+    reviewedHash: "5340055ae359",
     en: registeredEn({
       areaEn: "Katsushika – Keisei Line area",
       areaDetailEn: "the Keisei Line area of Katsushika (Horikiri-shobuen, Ohanajaya, Aoto, Yotsugi, Keisei-Tateishi)",
@@ -205,9 +201,8 @@ export const JOB_OVERRIDES: Record<string, JobOverride> = {
     occupation: "facility",
     category: "registered",
     area: "葛飾区・新小岩エリア",
-    termsUrl: REGISTERED_TERMS_URL,
     legacySlug: "oncall-shinkoiwa",
-    reviewedHash: "ca7a833080b8",
+    reviewedHash: "fd0a4775f0b2",
     en: registeredEn({
       areaEn: "Katsushika – Shin-Koiwa area",
       areaDetailEn: "the Shin-Koiwa area of Katsushika",
@@ -219,18 +214,16 @@ export const JOB_OVERRIDES: Record<string, JobOverride> = {
     occupation: "facility",
     category: "registered",
     area: "新宿エリア",
-    termsUrl: REGISTERED_TERMS_URL,
     legacySlug: "oncall-shinjuku",
-    reviewedHash: "63ab68e73160",
+    reviewedHash: "9967cbc57b79",
     en: registeredEn({ areaEn: "Shinjuku area", areaDetailEn: "the Shinjuku area" }),
   },
   "13222681": {
     occupation: "facility",
     category: "registered",
     area: "江戸川区・一之江/瑞江エリア",
-    termsUrl: REGISTERED_TERMS_URL,
     legacySlug: "oncall-ichinoe",
-    reviewedHash: "7494750de08e",
+    reviewedHash: "75536c3edbc4",
     en: registeredEn({ areaEn: "Edogawa – Ichinoe / Mizue area", areaDetailEn: "the Ichinoe / Mizue area of Edogawa" }),
   },
   "13666449": { occupation: "facility", category: "contract", area: "葛飾区・堀切エリア" },
