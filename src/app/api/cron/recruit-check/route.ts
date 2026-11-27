@@ -1,8 +1,7 @@
 // 毎朝のAirワーク差分チェック（vercel.json の crons から呼ばれる）
-// サイトの求人はAirワークから自動で取り込まれるので、ここでは人の手が要るものだけを知らせる：
+// サイトの求人はAirワークから自動で取り込まれる（scripts/sync-airwork.mjs）ので、ここでは人の手が要るものだけを知らせる：
 //  - Airワークの内容が変わり、英語版を訳し直す必要がある求人（英語版は自動で非表示になっている）
 //  - Airワークに新しく載った求人（職種の分類は自動判定なので確認が要る）
-//  - Airワークから取り込めなかったとき
 import { NextResponse } from "next/server";
 import { AIRWORK_SITE, getAirworkJobs } from "@/lib/airwork";
 import { JOB_OVERRIDES, JOB_CATEGORY_LABELS, OCCUPATION_LABELS } from "@/lib/jobs";
@@ -30,18 +29,7 @@ export async function GET(request: Request) {
     return NextResponse.json({ error: "unauthorized" }, { status: 401 });
   }
 
-  let jobs;
-  try {
-    jobs = await getAirworkJobs();
-  } catch (e) {
-    await notify("【要確認】採用ページ：Airワークの求人を取り込めませんでした", [
-      "Airワークの求人ページを読み込めませんでした。採用ページは前回取り込んだ内容のまま表示されています。",
-      "Airワーク側の画面の仕組みが変わった可能性があります。",
-      "",
-      `エラー：${e instanceof Error ? e.message : String(e)}`,
-    ]);
-    return NextResponse.json({ ok: false });
-  }
+  const jobs = await getAirworkJobs();
 
   const stale = jobs.filter((j) => j.enStale);
   const added = jobs.filter((j) => !JOB_OVERRIDES[j.id]);

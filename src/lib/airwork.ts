@@ -1,7 +1,9 @@
-// Airワークの公開求人ページ（arwrk.net）から求人を取り込む。
+// Airワークの求人を、取り込み済みのデータ（src/data/airwork-snapshot.json）からサイト用に組み立てる。
 // 募集要項の正はAirワーク。サイト側では表示用の分類・英訳だけを jobs.ts で持つ。
+// データの取り込みは scripts/sync-airwork.mjs（han の Mac から1時間ごと）。
+// Airワークはクラウドからのアクセスを拒否するため、ビルド時や実行時には取りに行かない。
 import { createHash } from "node:crypto";
-import { cache } from "react";
+import snapshot from "@/data/airwork-snapshot.json";
 import {
   JOB_OVERRIDES,
   type Job,
@@ -11,7 +13,6 @@ import {
 } from "@/lib/jobs";
 
 export const AIRWORK_SITE = "https://arwrk.net/recruit/hmgi14si0uenqxf";
-export const AIRWORK_REVALIDATE = 3600;
 
 type Text = string | null | undefined;
 
@@ -30,18 +31,6 @@ type RecruitData = {
   afterEntrySection: { numberOfRecruits: Text; selectionProcess: Text };
   isFullRemote: boolean;
 };
-
-async function fetchNextData(url: string) {
-  const res = await fetch(url, {
-    headers: { "User-Agent": "Mozilla/5.0 (compatible; yuka-han.com recruit sync)" },
-    next: { revalidate: AIRWORK_REVALIDATE },
-  });
-  if (!res.ok) throw new Error(`Airwork ${res.status}: ${url}`);
-  const html = await res.text();
-  const m = html.match(/<script id="__NEXT_DATA__" type="application\/json"[^>]*>([\s\S]*?)<\/script>/);
-  if (!m) throw new Error(`Airwork: __NEXT_DATA__ not found: ${url}`);
-  return JSON.parse(m[1]).props.pageProps;
-}
 
 /** 前後の空白を除き、3行以上の空行を詰め、直前と同じ行の繰り返しを消す */
 function clean(s: Text): string {
@@ -100,7 +89,7 @@ export function contentHash(c: Pick<JobContent, "title" | "wage" | "facts" | "se
   return createHash("sha256").update(JSON.stringify([c.title, c.wage, c.facts, c.sections])).digest("hex").slice(0, 12);
 }
 
-function toJob(r: RecruitData, fetchedAt: string): Job {
+function toJob(r: RecruitData, updatedAt: string): Job {
   const id = String(r.id);
   const o = JOB_OVERRIDES[id] ?? {};
   const { employment, title, catchphrase } = parseTitle(r.jobOverViewSection.title ?? "");
@@ -160,7 +149,7 @@ function toJob(r: RecruitData, fetchedAt: string): Job {
     applyUrl: `${AIRWORK_SITE}/${id}/`,
     employmentType: category === "part" ? "PART_TIME" : category === "employee" ? "FULL_TIME" : "CONTRACTOR",
     datePosted: toIsoDate(r.jobOverViewSection.publishedAt),
-    updatedAt: fetchedAt,
+    updatedAt,
     remote,
     locality,
     streetAddress: workAddress.split("\n").pop()?.replace(/^東京都\S+?[区市町村]/, "") || undefined,
@@ -168,17 +157,11 @@ function toJob(r: RecruitData, fetchedAt: string): Job {
   };
 }
 
-/** Airワークに掲載中の求人（掲載順）。取得に失敗したら例外を投げ、前回のページを出し続ける */
-export const getAirworkJobs = cache(async (): Promise<Job[]> => {
-  const fetchedAt = new Date().toLocaleDateString("sv-SE", { timeZone: "Asia/Tokyo" });
-  const top = await fetchNextData(`${AIRWORK_SITE}/`);
-  const items: { jobOffer: { id: number }[] }[] = top.topData.recruit.items;
-  const ids = [...new Set(items.flatMap((it) => it.jobOffer.map((j) => String(j.id))))];
-  const jobs = await Promise.all(
-    ids.map(async (id) => toJob((await fetchNextData(`${AIRWORK_SITE}/${id}/`)).recruitData, fetchedAt))
-  );
-  return jobs;
-});
+/** Airワークに掲載中の求人（掲載順） */
+export const getAirworkJobs = async (): Promise<Job[]> =>
+  (snapshot.jobs as RecruitData[]).map((r) => toJob(r, snapshot.updatedAt));
+
+export const AIRWORK_UPDATED_AT = snapshot.updatedAt;
 
 export async function getPublishedJobs() {
   return getAirworkJobs();

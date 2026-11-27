@@ -3,8 +3,6 @@ import { BASE_URL } from "@/lib/constants";
 import { getPublishedJobs } from "@/lib/airwork";
 import { RecruitList } from "@/components/RecruitViews";
 
-export const revalidate = 3600;
-
 export const metadata: Metadata = {
   title: "採用情報 | 株式会社ユカハン",
   description:

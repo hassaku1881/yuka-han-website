@@ -6,10 +6,7 @@ import { RecruitDetail } from "@/components/RecruitViews";
 
 type Props = { params: Promise<{ id: string }> };
 
-// Airワークに新しく載った求人も、初回アクセス時にページを作る
-export const dynamicParams = true;
-export const revalidate = 3600;
-
+export const dynamicParams = false;
 export async function generateStaticParams() {
   return (await getPublishedJobs()).map((j) => ({ id: j.id }));
 }

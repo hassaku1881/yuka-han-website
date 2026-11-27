@@ -6,9 +6,7 @@ import { RecruitDetail } from "@/components/RecruitViews";
 
 type Props = { params: Promise<{ locale: string; id: string }> };
 
-export const dynamicParams = true;
-export const revalidate = 3600;
-
+export const dynamicParams = false;
 export async function generateStaticParams() {
   return (await getPublishedJobsEn()).map((j) => ({ locale: "en", id: j.id }));
 }

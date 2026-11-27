@@ -8,8 +8,6 @@ type Props = { params: Promise<{ locale: string }> };
 
 // 採用情報は英語版のみ（繁体字は無し）
 export const dynamicParams = false;
-export const revalidate = 3600;
-
 export function generateStaticParams() {
   return [{ locale: "en" }];
 }

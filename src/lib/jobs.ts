@@ -1,5 +1,5 @@
 // 採用情報：表示用の型・分類・英訳
-// 募集要項そのものはAirワークから自動で取り込む（src/lib/airwork.ts）。
+// 募集要項そのものはAirワークから自動で取り込む（scripts/sync-airwork.mjs → src/lib/airwork.ts）。
 // ここで持つのは、Airワークに無い「職種の分類・エリア表示・英訳・補足」だけ。
 // 英訳と補足は、reviewedHash（訳したときの日本語の内容）がAirワークの今の内容と一致するときだけ表示される。
 // Airワーク側を直すと英訳は自動で非表示になり、毎日のチェックで通知が届く（/api/cron/recruit-check）。
