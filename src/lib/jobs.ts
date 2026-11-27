@@ -56,7 +56,7 @@ export type Job = JobContent & {
   termsUrl?: string;
   employmentType: "PART_TIME" | "FULL_TIME" | "CONTRACTOR";
   datePosted: string; // Airワークの掲載日
-  updatedAt: string; // Airワークから取り込んだ日
+  updatedAt: string; // Airワークの内容が変わり、サイトに取り込んだ日
   remote?: boolean;
   locality?: string;
   streetAddress?: string;
