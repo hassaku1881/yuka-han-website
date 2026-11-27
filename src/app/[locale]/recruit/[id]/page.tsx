@@ -1,20 +1,21 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { BASE_URL } from "@/lib/constants";
-import { publishedJobsEn, getJob } from "@/lib/jobs";
+import { getPublishedJobsEn, getJob } from "@/lib/airwork";
 import { RecruitDetail } from "@/components/RecruitViews";
 
 type Props = { params: Promise<{ locale: string; id: string }> };
 
-export const dynamicParams = false;
+export const dynamicParams = true;
+export const revalidate = 3600;
 
-export function generateStaticParams() {
-  return publishedJobsEn.map((j) => ({ locale: "en", id: j.id }));
+export async function generateStaticParams() {
+  return (await getPublishedJobsEn()).map((j) => ({ locale: "en", id: j.id }));
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { id } = await params;
-  const job = getJob(id);
+  const job = await getJob(id);
   if (!job?.en) return {};
   const ja = `${BASE_URL}/recruit/${job.id}`;
   return {
@@ -29,7 +30,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function LocaleRecruitDetailPage({ params }: Props) {
   const { locale, id } = await params;
-  const job = getJob(id);
-  if (locale !== "en" || !job?.en) notFound();
+  if (locale !== "en") notFound();
+  const job = await getJob(id);
+  if (!job?.en) notFound();
   return <RecruitDetail job={job} locale="en" />;
 }

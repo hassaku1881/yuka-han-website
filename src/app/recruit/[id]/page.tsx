@@ -1,20 +1,22 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { BASE_URL } from "@/lib/constants";
-import { publishedJobs, getJob } from "@/lib/jobs";
+import { getPublishedJobs, getJob } from "@/lib/airwork";
 import { RecruitDetail } from "@/components/RecruitViews";
 
 type Props = { params: Promise<{ id: string }> };
 
-export const dynamicParams = false;
+// Airワークに新しく載った求人も、初回アクセス時にページを作る
+export const dynamicParams = true;
+export const revalidate = 3600;
 
-export function generateStaticParams() {
-  return publishedJobs.map((j) => ({ id: j.id }));
+export async function generateStaticParams() {
+  return (await getPublishedJobs()).map((j) => ({ id: j.id }));
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { id } = await params;
-  const job = getJob(id);
+  const job = await getJob(id);
   if (!job) return {};
   const url = `${BASE_URL}/recruit/${job.id}`;
   return {
@@ -31,7 +33,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function RecruitDetailPage({ params }: Props) {
   const { id } = await params;
-  const job = getJob(id);
+  const job = await getJob(id);
   if (!job) notFound();
   return <RecruitDetail job={job} locale="ja" />;
 }

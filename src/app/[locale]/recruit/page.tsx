@@ -1,13 +1,14 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { BASE_URL } from "@/lib/constants";
-import { publishedJobsEn } from "@/lib/jobs";
+import { getPublishedJobsEn } from "@/lib/airwork";
 import { RecruitList } from "@/components/RecruitViews";
 
 type Props = { params: Promise<{ locale: string }> };
 
 // 採用情報は英語版のみ（繁体字は無し）
 export const dynamicParams = false;
+export const revalidate = 3600;
 
 export function generateStaticParams() {
   return [{ locale: "en" }];
@@ -26,10 +27,11 @@ export const metadata: Metadata = {
 export default async function LocaleRecruitPage({ params }: Props) {
   const { locale } = await params;
   if (locale !== "en") notFound();
+  const jobs = await getPublishedJobsEn();
   return (
     <RecruitList
       locale="en"
-      jobs={publishedJobsEn}
+      jobs={jobs}
       intro={
         <>
           <h2 style={{ fontSize: "1.25rem", fontWeight: 500, color: "var(--color-primary)", lineHeight: 1.7, marginBottom: "1.5rem" }}>

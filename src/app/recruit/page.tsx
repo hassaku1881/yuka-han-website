@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import { BASE_URL } from "@/lib/constants";
-import { publishedJobs } from "@/lib/jobs";
+import { getPublishedJobs } from "@/lib/airwork";
 import { RecruitList } from "@/components/RecruitViews";
+
+export const revalidate = 3600;
 
 export const metadata: Metadata = {
   title: "採用情報 | 株式会社ユカハン",
@@ -22,11 +24,12 @@ const h2: React.CSSProperties = {
 };
 const p: React.CSSProperties = { marginBottom: "1.2rem" };
 
-export default function RecruitPage() {
+export default async function RecruitPage() {
+  const jobs = await getPublishedJobs();
   return (
     <RecruitList
       locale="ja"
-      jobs={publishedJobs}
+      jobs={jobs}
       intro={
         <>
           <h2 style={h2}>

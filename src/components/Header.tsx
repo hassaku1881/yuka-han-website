@@ -6,7 +6,7 @@ import Image from "next/image";
 import { usePathname, useRouter } from "next/navigation";
 import { Menu, X } from "lucide-react";
 import { LOCALE_LABELS, TRANSLATED_ARTICLE_BASE_IDS, type Locale } from "@/lib/i18n";
-import { publishedJobsEn } from "@/lib/jobs";
+import { EN_JOB_IDS } from "@/lib/jobs";
 
 // ナビラベルはロケール別（運営代行の集客を主目的に、日本語ユーザーには日本語表記）
 const navLinks: { href: string; labels: Record<Locale, string> }[] = [
@@ -82,7 +82,7 @@ function parseLocaleContext(pathname: string): {
   const recruit = pathname.match(/^(?:\/(en))?\/recruit(?:\/([^/]+))?\/?$/);
   if (recruit) {
     const jobId = recruit[2] ?? null;
-    const hasEn = jobId === null || publishedJobsEn.some((j) => j.id === jobId);
+    const hasEn = jobId === null || EN_JOB_IDS.includes(jobId);
     return {
       locale: (recruit[1] ?? "ja") as Locale,
       baseId: jobId,

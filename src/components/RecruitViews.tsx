@@ -34,7 +34,7 @@ const UI = {
       { label: "連絡先", value: "contact@yuka-han.com" },
     ],
     posted: "掲載開始日",
-    updated: "最終更新日",
+    updated: "最終確認日",
     privacy: "ご応募いただいた個人情報は、採用選考および選考に関するご連絡・採否の通知のために使用し、それ以外の目的には使用しません。詳しくは",
     privacyLink: "プライバシーポリシー",
     privacyTail: "をご覧ください。",
@@ -60,7 +60,7 @@ const UI = {
       { label: "Contact", value: "contact@yuka-han.com" },
     ],
     posted: "Posted",
-    updated: "Last updated",
+    updated: "Checked on",
     privacy: "The personal information you send us is used only for the selection process and for contacting you about it and its result. See our",
     privacyLink: "Privacy Policy",
     privacyTail: ".",
@@ -70,8 +70,8 @@ const UI = {
   },
 } as const;
 
-const occupationOrder: Occupation[] = ["facility", "support", "sales"];
-const categoryOrder: JobCategory[] = ["part", "contract", "registered"];
+const occupationOrder: Occupation[] = ["facility", "cleaning", "support", "sales", "other"];
+const categoryOrder: JobCategory[] = ["part", "employee", "contract", "registered"];
 const fmtDate = (d: string, locale: RecruitLocale) =>
   new Date(`${d}T00:00:00+09:00`).toLocaleDateString(locale === "ja" ? "ja-JP" : "en-US", {
     year: "numeric",
@@ -82,6 +82,23 @@ const fmtDate = (d: string, locale: RecruitLocale) =>
 const privacyPath = (locale: RecruitLocale) => (locale === "ja" ? "/privacy" : `/${locale}/privacy`);
 
 const basePath = (locale: RecruitLocale) => (locale === "ja" ? "/recruit" : `/${locale}/recruit`);
+
+/** 本文中のURLをリンクにする */
+function Linkify({ text }: { text: string }) {
+  return (
+    <>
+      {text.split(/(https?:\/\/[^\s）)」]+)/g).map((part, i) =>
+        /^https?:\/\//.test(part) ? (
+          <a key={i} href={part} target="_blank" rel="noopener" style={{ color: "var(--color-accent)", textDecoration: "underline", wordBreak: "break-all" }}>
+            {part}
+          </a>
+        ) : (
+          part
+        )
+      )}
+    </>
+  );
+}
 
 const sharedStyles = `
   .recruit-card {
@@ -313,11 +330,11 @@ export function RecruitDetail({ job, locale }: { job: Job; locale: RecruitLocale
           {c.sections.map((s) => (
             <div key={s.heading} style={{ marginBottom: "2.5rem" }}>
               <h2 className="recruit-h2">{s.heading}</h2>
-              <p style={{ fontSize: "0.95rem", lineHeight: 2, color: "var(--color-text)", whiteSpace: "pre-line" }}>{s.text}</p>
+              <p style={{ fontSize: "0.95rem", lineHeight: 2, color: "var(--color-text)", whiteSpace: "pre-line" }}><Linkify text={s.text} /></p>
             </div>
           ))}
 
-          {job.termsUrl && (
+          {job.termsUrl && !c.sections.some((s) => s.text.includes(job.termsUrl!)) && (
             <p style={{ marginBottom: "2.5rem", fontSize: "0.9rem" }}>
               <a href={job.termsUrl} target="_blank" rel="noopener" style={{ color: "var(--color-accent)", textDecoration: "underline" }}>
                 {ui.terms}
@@ -333,7 +350,7 @@ export function RecruitDetail({ job, locale }: { job: Job; locale: RecruitLocale
                   {c.facts.map((f) => (
                     <tr key={f.label}>
                       <th className="recruit-th">{f.label}</th>
-                      <td className="recruit-td">{f.value}</td>
+                      <td className="recruit-td"><Linkify text={f.value} /></td>
                     </tr>
                   ))}
                 </tbody>
