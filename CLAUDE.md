@@ -622,3 +622,15 @@ SEOによる集客と、ユカハンの専門性・思想の可視化。B2B（�
 - 製品研究開発ののちブランディング・マーケティングを担当（前職名は出さない）
 - 学生時代にカナダ マギル大学留学、ドイツ・スイスの多国籍企業でインターンシップ
 - 全国47都道府県・世界50カ国以上を旅した経験
+
+---
+
+## 採用ページ（/recruit）はAirワークから自動同期
+
+- 募集要項の正は **Airワーク**。サイトの求人は `src/data/airwork-snapshot.json`（Airワークの取り込みデータ）から組み立てる（`src/lib/airwork.ts`）
+- 取り込みは han の Mac の launchd が1時間ごとに実行：`~/Library/LaunchAgents/com.yuka-han.recruit-sync.plist` → 専用クローン `~/Library/Application Support/yuka-han-recruit-sync/repo` の `scripts/sync-airwork.mjs`。内容が変わったときだけ main にコミット・push（ログ：`~/Library/Logs/yuka-han-recruit-sync.log`）
+  - Airワークはクラウド（Vercel等）からのアクセスを403で拒否するため、ビルド時・実行時には取りに行かない
+  - **同期のコミットが main に入るので、push 前に必ず `git pull --rebase`**
+- サイト側で持つのは `src/lib/jobs.ts` の `JOB_OVERRIDES`（職種の分類・エリア表示・英訳・補足）だけ。キーはAirワークの求人ID
+- 英訳は `reviewedHash`（訳したときの日本語内容のハッシュ）がAirワークの今の内容と一致するときだけ表示。Airワークが変わると英語版は自動で非表示になり、毎朝9時の `/api/cron/recruit-check` が contact@yuka-han.com にメールで知らせる（新着求人も通知）
+- 英訳を直したら、`npx tsx` で `getAirworkJobs()` を呼んで `sourceHash` を確認し、`reviewedHash` を更新する
