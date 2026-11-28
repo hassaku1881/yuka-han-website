@@ -123,6 +123,56 @@ function registeredEn(a: { areaEn: string; areaDetailEn: string; patrolEn?: stri
   };
 }
 
+/** 2026-11 以降の書式（巡回は当日中なら時間自由・駆け付け登録あり・書類選考のみ）の登録スタッフ */
+function registeredEnV2(a: { areaEn: string; areaDetailEn: string; focusEn?: string; patrolExampleEn?: string }): JobContent {
+  return {
+    title: `Patrol & Call-out Staff, registration-based (${a.areaEn})`,
+    area: a.areaEn,
+    wage: "Patrol from ¥550 / Call-out ¥5,500 / Tasks ¥2,200 (tax incl., guide)",
+    summary:
+      "Patrols you can do at any time on the day, call-outs and light tasks at our accommodations. You decide whether to take each job.",
+    facts: [
+      {
+        label: "Arrangement",
+        value:
+          "Freelance work, one job at a time (registration-based)\nWe offer each job by LINE, and you choose every time whether to take it\nNo fixed hours. Patrols can be done at any time on the day",
+      },
+      { label: "Area", value: `Our accommodations in ${a.areaDetailEn}` },
+      {
+        label: "Pay (tax incl., guide)",
+        value: `Patrol (one property, about 10 min): ¥550 per round\nPatrol (several properties in an area): set per area${a.patrolExampleEn ?? ""}\nRegular task (light work, up to 60 min): ¥2,200\nEmergency call-out (up to 60 min): ¥5,500\nOver 60 min: +¥1,100 per 30 min\nEmergency responder registration: ¥11,000 on signing + ¥11,000 per year\n* We show the amount for each patrol, call-out or task, and you take it only if you agree`,
+      },
+      {
+        label: "Contract",
+        value: "Each job is a separate freelance contract, so there is no renewal\nEmergency responder registration is renewed every year",
+      },
+      { label: "Transport", value: "Not paid as a rule\nSuits people who can get around the area by bicycle or on foot" },
+      { label: "Payment", value: "Closed at month-end, paid by bank transfer by the end of the following month" },
+      {
+        label: "Requirements",
+        value:
+          "You can take and send photos and fill in forms on a smartphone\nYou can use LINE\nNo experience needed. Japanese language ability is not required. English or Chinese is welcome",
+      },
+      {
+        label: "Selection",
+        value:
+          "Document screening only\nPlease send a résumé with a photo and your address. If you have another job, include where you work and your working days and hours\nIf you pass, we will send you our registration form (ID, bank account, etc.)\nWe may call you to explain the work if needed",
+      },
+    ],
+    sections: [
+      {
+        heading: "Job description",
+        text: `Work at our accommodations in ${a.areaDetailEn}.\n\n[Patrols]\n・Regular or one-off patrols, depending on the property or area\n・Any time is fine as long as you do it that day\n・Check the property and report with smartphone photos\n\n[Call-outs]\n・On-site response to guest calls (key trouble, equipment problems, noise, etc.)\n\n[Light tasks]\n・Restocking supplies, replacing light bulbs and batteries, being present for contractors, etc.\n\n[Emergency responder registration]\n・Licensed accommodations must name someone who can rush to the property in an emergency\n・If your home is within about a 10-minute walk (1 km in a straight line) of a property, we may ask you to register as its emergency responder${a.focusEn ? `\n・We are especially looking for emergency responders around ${a.focusEn}` : ""}\n・If you register, we sign a one-year freelance contract\n\n[How jobs work]\nAfter you register, we send each job by LINE with the date, place, task and amount. You decide each time whether to take it. Each job you accept is a separate freelance job.`,
+      },
+      {
+        heading: "For international students",
+        text: "You can take jobs within the limits of your permission to work (28 hours a week in total, including other part-time jobs).",
+      },
+    ],
+    note: "You will be taken to our application form on Airwork (in Japanese). After you apply, we will ask you to send your résumé.",
+  };
+}
+
 /** キーはAirワークの求人ID */
 export const JOB_OVERRIDES: Record<string, JobOverride> = {
   "13222355": { occupation: "facility", category: "part", area: "葛飾エリア", legacySlug: "katsushika-facility" },
@@ -202,13 +252,8 @@ export const JOB_OVERRIDES: Record<string, JobOverride> = {
     category: "registered",
     area: "葛飾区・新小岩エリア",
     legacySlug: "oncall-shinkoiwa",
-    reviewedHash: "fd0a4775f0b2",
-    en: registeredEn({
-      areaEn: "Katsushika – Shin-Koiwa area",
-      areaDetailEn: "the Shin-Koiwa area of Katsushika",
-      patrolEn: "Patrol (about 10 min): ¥550 per round",
-      patrolCardEn: "Patrol ¥550",
-    }),
+    reviewedHash: "3a131e6c8d21",
+    en: registeredEnV2({ areaEn: "Katsushika – Shin-Koiwa area", areaDetailEn: "the Shin-Koiwa area of Katsushika" }),
   },
   "13222648": {
     occupation: "facility",
@@ -226,7 +271,50 @@ export const JOB_OVERRIDES: Record<string, JobOverride> = {
     reviewedHash: "75536c3edbc4",
     en: registeredEn({ areaEn: "Edogawa – Ichinoe / Mizue area", areaDetailEn: "the Ichinoe / Mizue area of Edogawa" }),
   },
-  "13666449": { occupation: "facility", category: "contract", area: "葛飾区・堀切エリア" },
+  "13666449": {
+    occupation: "facility",
+    category: "registered",
+    area: "葛飾区・堀切エリア",
+    reviewedHash: "65aaa5fc985c",
+    en: registeredEnV2({
+      areaEn: "Katsushika – Horikiri area",
+      areaDetailEn: "the Horikiri 2-chome area of Katsushika",
+      focusEn: "Horikiri 2-chome",
+    }),
+  },
+  "14394972": {
+    occupation: "facility",
+    category: "registered",
+    area: "葛飾区・亀有エリア",
+    reviewedHash: "a933fc0f56a2",
+    en: registeredEnV2({
+      areaEn: "Katsushika – Kameari area",
+      areaDetailEn: "the Kameari 5-chome area of Katsushika",
+      focusEn: "Kameari 5-chome",
+    }),
+  },
+  "14394965": {
+    occupation: "facility",
+    category: "registered",
+    area: "葛飾区・柴又エリア",
+    reviewedHash: "126d47922ad4",
+    en: registeredEnV2({
+      areaEn: "Katsushika – Shibamata area",
+      areaDetailEn: "the Shibamata 3-chome area of Katsushika",
+      focusEn: "Shibamata 3-chome",
+    }),
+  },
+  "14394953": {
+    occupation: "facility",
+    category: "registered",
+    area: "葛飾区",
+    reviewedHash: "ec780e6e6a85",
+    en: registeredEnV2({
+      areaEn: "Katsushika",
+      areaDetailEn: "Katsushika",
+      patrolExampleEn: " (e.g. Keisei Line area: about 75 min, ¥3,300 per round)",
+    }),
+  },
   "14241075": { occupation: "cleaning", category: "contract", area: "葛飾区" },
 };
 
